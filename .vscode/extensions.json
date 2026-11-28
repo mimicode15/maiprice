@@ -5,6 +5,9 @@
     "bradlc.vscode-tailwindcss",
     "usernamehw.errorlens",
     "yoavbls.pretty-ts-errors",
-    "mechatroner.rainbow-csv"
+    "mechatroner.rainbow-csv",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "charliermarsh.ruff"
   ]
 }
