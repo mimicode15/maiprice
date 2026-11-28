@@ -128,3 +128,33 @@
     @apply font-sans;
   }
 }
+/* ---------- RateLens theme ---------- */
+@theme {
+  --color-cream: #fbf6ea;
+  --color-cream-deep: #f2e8d3;
+  --color-ink: #2d2a26;
+  --color-ink-soft: #6f675c;
+  --color-teal-pale: #a8ddd7;
+  --color-teal-ink: #1d6f68;
+  --color-sunset: #f7b98b;
+  --color-sunset-ink: #a9521e;
+  --color-lime-pale: #c9ee80;
+  --color-lime-ink: #4a7f12;
+}
+
+@theme inline {
+  --font-display: var(--font-ultra), Georgia, serif;
+  --font-body: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+}
+
+.rl-grid {
+  background-color: var(--color-cream);
+  background-image:
+    linear-gradient(to right, rgb(45 42 38 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(45 42 38 / 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+html {
+  scroll-behavior: smooth;
+}

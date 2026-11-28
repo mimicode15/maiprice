@@ -1,69 +1,115 @@
-import Image from "next/image";
+import { BasketBuilder } from "@/components/basket/basket-builder";
+import { InflationChart } from "@/components/charts/inflation-chart";
+import { Header } from "@/components/layout/header";
+import { SectionHeading } from "@/components/layout/section-heading";
+import { HeroMap } from "@/components/map/hero-map";
+import { QuizTeaser } from "@/components/quiz/quiz-teaser";
+import { PriceCompare } from "@/components/store/price-compare";
+import { DEMO_LABEL } from "@/lib/demo-data";
+
+const STATS = [
+  {
+    value: "3 chains",
+    label: "Tops, Lotus's and Big C",
+    className: "bg-teal-pale/50",
+  },
+  {
+    value: "6 items",
+    label: "Same brand, same size, every shelf",
+    className: "bg-sunset/40",
+  },
+  {
+    value: "Northern CPI",
+    label: "The official yardstick for inflation",
+    className: "bg-lime-pale/50",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div id="top">
+      <div className="bg-sunset/40 text-sunset-ink px-4 py-1.5 text-center text-xs font-semibold">
+        {DEMO_LABEL}
+      </div>
+      <Header />
+
+      <main className="mx-auto max-w-7xl px-5">
+        <section id="map" className="scroll-mt-24 pt-10 pb-16">
+          <div className="mb-8 max-w-3xl">
+            <p className="text-teal-ink text-xs font-bold tracking-[0.25em] uppercase">
+              Chiang Mai · Tops · Lotus&apos;s · Big C
+            </p>
+            <h1 className="font-display mt-3 text-4xl leading-[1.05] sm:text-6xl">
+              See the real price of living in Chiang Mai.
+            </h1>
+            <p className="text-ink-soft mt-4 max-w-2xl text-base sm:text-lg">
+              RateLens tracks identical products across Tops, Lotus&apos;s and
+              Big C, and shows who is raising prices faster than inflation.
+            </p>
+          </div>
+          <HeroMap />
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {STATS.map((s) => (
+              <div
+                key={s.value}
+                className={`rounded-2xl px-5 py-4 ${s.className}`}
+              >
+                <p className="font-display text-2xl">{s.value}</p>
+                <p className="text-ink-soft text-sm">{s.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="compare" className="scroll-mt-24 py-16">
+          <SectionHeading
+            eyebrow="Same product"
+            title="Three prices."
+            body="Identical items, same brand and size, priced at each chain. Lime marks the cheapest shelf."
+          />
+          <PriceCompare />
+        </section>
+
+        <section id="basket" className="scroll-mt-24 py-16">
+          <SectionHeading
+            eyebrow="Your basket"
+            title="Build it once. Shop smarter every week."
+            body="Tick what you buy. RateLens prices it at every chain and finds the cheapest split."
+          />
+          <BasketBuilder />
+        </section>
+
+        <section id="quiz" className="scroll-mt-24 py-16">
+          <SectionHeading
+            eyebrow="3 quick questions"
+            title="Tell us how you shop."
+            body="Your answers shape the plan, so convenience shoppers and bargain hunters get different advice."
+          />
+          <QuizTeaser />
+        </section>
+
+        <section id="trends" className="scroll-mt-24 py-16">
+          <SectionHeading
+            eyebrow="Inflation check"
+            title="Who is running hotter than CPI?"
+            body="Each chain's basket over time, next to the official Northern-region CPI."
+          />
+          <InflationChart />
+        </section>
+      </main>
+
+      <footer className="border-ink/10 bg-cream-deep/60 mt-10 border-t">
+        <div className="text-ink-soft mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            <span className="font-display text-ink text-lg">RateLens</span> ·
+            Local data. Clear visuals. Smarter decisions.
+          </p>
+          <p>
+            Inflation context: TPSO Northern-region CPI. Prices on this build
+            are demo placeholders.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </footer>
     </div>
   );
 }
