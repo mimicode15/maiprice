@@ -7,7 +7,7 @@ const ultra = Ultra({ weight: "400", subsets: ["latin"], variable: "--font-ultra
 const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "RateLens · See the real price of living in Chiang Mai",
+  title: "MaiPrice · Latest prices around Chiang Mai",
   description:
     "Compare identical everyday products across Tops, Lotus's and Big C in Chiang Mai, with inflation context.",
 };

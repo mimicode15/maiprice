@@ -1,64 +1,127 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
-import { CHAIN_IDS, CHAINS, DEMO_STORES } from "@/lib/demo-data";
+import { useMemo, useState } from "react";
+import {
+  CHAIN_IDS,
+  CHAINS,
+  DEMO_PIN_PRICES,
+  DEMO_STORES,
+  SEARCH_PRODUCTS,
+} from "@/lib/demo-data";
+import { thb } from "@/lib/pricing";
+import { fuzzyMatch } from "@/lib/search";
 import { useUi } from "@/store/ui-store";
 import { StorePanel } from "@/components/store/store-panel";
 
 const StoreMap = dynamic(() => import("./store-map"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-cream-deep" />,
+  loading: () => <div className="bg-cream-deep h-full w-full animate-pulse" />,
 });
 
 export function HeroMap() {
-  const mapOnly = useUi((s) => s.mapOnly);
-  const setMapOnly = useUi((s) => s.setMapOnly);
   const selectStore = useUi((s) => s.selectStore);
+  const hasStore = useUi((s) => s.selectedStoreId !== null);
+  const selectedProductId = useUi((s) => s.selectedProductId);
+  const selectProduct = useUi((s) => s.selectProduct);
   const [query, setQuery] = useState("");
 
-  const results = useMemo(() => {
+  const { productResults, storeResults } = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return DEMO_STORES.filter(
-      (s) => s.name.toLowerCase().includes(q) || CHAINS[s.chain].name.toLowerCase().includes(q),
-    );
+    if (!q) return { productResults: [], storeResults: [] };
+    return {
+      productResults: SEARCH_PRODUCTS.filter((p) => fuzzyMatch(q, p.name)),
+      storeResults: DEMO_STORES.filter(
+        (s) =>
+          s.name.toLowerCase().includes(q) ||
+          CHAINS[s.chain].name.toLowerCase().includes(q),
+      ),
+    };
   }, [query]);
 
-  useEffect(() => {
-    if (!mapOnly) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMapOnly(false);
-    };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [mapOnly, setMapOnly]);
+  const activeProduct = SEARCH_PRODUCTS.find((p) => p.id === selectedProductId);
+  const activeRange = useMemo(() => {
+    if (!selectedProductId) return null;
+    const prices = Object.values(DEMO_PIN_PRICES[selectedProductId] ?? {}).map(
+      (p) => p.price,
+    );
+    return prices.length
+      ? { min: Math.min(...prices), max: Math.max(...prices) }
+      : null;
+  }, [selectedProductId]);
+
+  const chooseProduct = (id: string) => {
+    selectProduct(id);
+    setQuery("");
+  };
 
   return (
     <div
-      className={
-        mapOnly
-          ? "fixed inset-0 z-50 grid grid-rows-[60vh_minmax(0,1fr)] bg-cream lg:grid-cols-[1fr_380px] lg:grid-rows-1"
-          : "grid overflow-hidden rounded-3xl border border-ink/10 bg-white/60 shadow-[0_24px_60px_-30px_rgba(45,42,38,0.4)] lg:grid-cols-[1fr_380px]"
-      }
+      className={`border-ink/10 grid overflow-hidden rounded-3xl border bg-white/60 shadow-[0_24px_60px_-30px_rgba(45,42,38,0.4)] ${hasStore ? "lg:grid-cols-[1fr_380px]" : ""}`}
     >
-      <div className={mapOnly ? "relative h-full" : "relative h-[62vh] min-h-[460px]"}>
+      <div className="relative h-[62vh] min-h-[460px]">
         <StoreMap />
 
-        <div className="absolute top-3 left-3 z-10 w-[min(320px,calc(100%-8rem))]">
+        <div className="absolute top-3 left-3 z-10 w-[min(320px,calc(100%-1.5rem))]">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Tops, Lotus's, Big C…"
-            className="w-full rounded-full border border-ink/10 bg-cream/95 px-4 py-2.5 text-sm shadow-md outline-none placeholder:text-ink-soft focus:border-teal-ink"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && productResults.length > 0) {
+                chooseProduct(productResults[0].id);
+              }
+              if (e.key === "Escape") setQuery("");
+            }}
+            placeholder="Search a product"
+            className="border-ink/10 bg-cream/95 placeholder:text-ink-soft focus:border-teal-ink w-full rounded-full border px-4 py-2.5 text-sm shadow-md outline-none"
           />
-          {results.length > 0 && (
-            <ul className="mt-2 overflow-hidden rounded-2xl border border-ink/10 bg-cream shadow-lg">
-              {results.map((s) => (
+          {activeProduct && !query && (
+            <div className="border-ink/10 bg-cream/95 mt-2 flex items-center justify-between gap-2 rounded-2xl border px-4 py-2 text-sm shadow-md">
+              <span>
+                <span className="font-semibold">{activeProduct.name}</span>{" "}
+                <span className="text-ink-soft">
+                  {activeProduct.size}
+                  {activeRange &&
+                    ` · ${thb(activeRange.min)}–${thb(activeRange.max)}`}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => selectProduct(null)}
+                aria-label="Clear product"
+                className="text-ink-soft hover:text-ink"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+          {(productResults.length > 0 || storeResults.length > 0) && (
+            <ul className="border-ink/10 bg-cream mt-2 max-h-72 overflow-y-auto rounded-2xl border shadow-lg">
+              {productResults.length > 0 && (
+                <li className="text-ink-soft px-4 pt-2.5 pb-1 text-[11px] font-bold tracking-wider uppercase">
+                  Products
+                </li>
+              )}
+              {productResults.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => chooseProduct(p.id)}
+                    className="hover:bg-cream-deep flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm"
+                  >
+                    <span className="font-semibold">{p.name}</span>
+                    <span className="text-ink-soft text-xs">
+                      {p.size} · price at every pin
+                    </span>
+                  </button>
+                </li>
+              ))}
+              {storeResults.length > 0 && productResults.length > 0 && (
+                <li className="text-ink-soft px-4 pt-2.5 pb-1 text-[11px] font-bold tracking-wider uppercase">
+                  Stores
+                </li>
+              )}
+              {storeResults.map((s) => (
                 <li key={s.id}>
                   <button
                     type="button"
@@ -66,7 +129,7 @@ export function HeroMap() {
                       selectStore(s.id);
                       setQuery("");
                     }}
-                    className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm hover:bg-cream-deep"
+                    className="hover:bg-cream-deep flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm"
                   >
                     <span
                       className="h-2.5 w-2.5 rounded-full"
@@ -80,15 +143,7 @@ export function HeroMap() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMapOnly(!mapOnly)}
-          className="absolute top-3 right-3 z-10 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-cream shadow-md transition hover:bg-ink/85"
-        >
-          {mapOnly ? "Exit map ✕" : "Map only ⤢"}
-        </button>
-
-        <div className="absolute bottom-9 left-3 z-10 flex flex-wrap items-center gap-3 rounded-full bg-cream/95 px-4 py-2 text-xs font-semibold shadow-md">
+        <div className="bg-cream/95 absolute bottom-9 left-3 z-10 flex flex-wrap items-center gap-3 rounded-full px-4 py-2 text-xs font-semibold shadow-md">
           {CHAIN_IDS.map((id) => (
             <span key={id} className="flex items-center gap-1.5">
               <span
@@ -98,19 +153,14 @@ export function HeroMap() {
               {CHAINS[id].name}
             </span>
           ))}
-          <span className="text-sunset-ink">· Demo pins</span>
         </div>
       </div>
 
-      <aside
-        className={
-          mapOnly
-            ? "h-full overflow-y-auto border-t border-ink/10 bg-cream p-5 lg:border-t-0 lg:border-l"
-            : "border-t border-ink/10 bg-cream/95 p-5 lg:h-[62vh] lg:min-h-[460px] lg:overflow-y-auto lg:border-t-0 lg:border-l"
-        }
-      >
-        <StorePanel />
-      </aside>
+      {hasStore && (
+        <aside className="border-ink/10 bg-cream/95 border-t p-5 lg:h-[62vh] lg:min-h-[460px] lg:overflow-y-auto lg:border-t-0 lg:border-l">
+          <StorePanel />
+        </aside>
+      )}
     </div>
   );
 }
