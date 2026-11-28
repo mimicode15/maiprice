@@ -1,3 +1,3 @@
-# RateLens
+# MaiPrice
 
-See the real price of living in Chiang Mai.
+See price trends of living in Chiang Mai.
