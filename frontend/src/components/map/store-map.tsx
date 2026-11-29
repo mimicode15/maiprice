@@ -33,6 +33,45 @@ export default function StoreMap() {
   const selectedStoreId = useUi((s) => s.selectedStoreId);
   const selectStore = useUi((s) => s.selectStore);
   const [hoveredStoreId, setHoveredStoreId] = useState<string | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set when the map panned to fit a hover card: keep that card open even
+  // though the pin slid out from under the cursor.
+  const stickyStoreId = useRef<string | null>(null);
+
+  function openCard(store: (typeof STORES)[number]) {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (stickyStoreId.current !== store.id) stickyStoreId.current = null;
+    setHoveredStoreId(store.id);
+    // Pan just enough that the card above the pin isn't cut off by the map's
+    // edges or hidden under the search box.
+    const map = mapRef.current;
+    if (!map) return;
+    const { x, y } = map.project([store.lng, store.lat]);
+    const { clientWidth: w } = map.getContainer();
+    const needTop = x < 500 ? 230 : 160;
+    const sideRoom = 110;
+    const dx =
+      x < sideRoom ? x - sideRoom : x > w - sideRoom ? x - (w - sideRoom) : 0;
+    const dy = y < needTop ? y - needTop : 0;
+    if (dx || dy) {
+      stickyStoreId.current = store.id;
+      map.panBy([dx, dy], { duration: 350 });
+    }
+  }
+
+  function closeCard(storeId: string) {
+    if (stickyStoreId.current === storeId) return;
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(
+      () => setHoveredStoreId((id) => (id === storeId ? null : id)),
+      250,
+    );
+  }
+
+  function dismissCard() {
+    stickyStoreId.current = null;
+    setHoveredStoreId(null);
+  }
   const selectedProductId = useUi((s) => s.selectedProductId);
   const productPrices = selectedProductId
     ? DEMO_PIN_PRICES[selectedProductId]
@@ -76,6 +115,8 @@ export default function StoreMap() {
       }}
       mapStyle={STYLE}
       style={{ width: "100%", height: "100%" }}
+      onClick={dismissCard}
+      onDragStart={dismissCard}
       onLoad={() => {
         if (!STYLE.includes("standard")) return;
         try {
@@ -109,10 +150,8 @@ export default function StoreMap() {
             }}
           >
             <div
-              onMouseEnter={() => setHoveredStoreId(store.id)}
-              onMouseLeave={() =>
-                setHoveredStoreId((id) => (id === store.id ? null : id))
-              }
+              onMouseEnter={() => openCard(store)}
+              onMouseLeave={() => closeCard(store.id)}
               style={{
                 display: "flex",
                 flexDirection: "column",
@@ -123,49 +162,35 @@ export default function StoreMap() {
                 <div
                   style={{
                     marginBottom: 6,
-                    padding: "8px 10px",
-                    borderRadius: 12,
+                    padding: "6px 10px",
+                    borderRadius: 10,
                     background: "#ffffff",
                     color: "#2d2a26",
                     border: `2px solid ${color}`,
                     boxShadow: "0 4px 14px rgba(0,0,0,0.22)",
-                    textAlign: "left",
-                    width: 200,
+                    textAlign: "center",
+                    whiteSpace: "nowrap",
                     cursor: "default",
                   }}
                 >
-                  <p
-                    style={{ fontSize: 12, fontWeight: 800, lineHeight: 1.25 }}
-                  >
-                    {store.name}
-                  </p>
-                  <p
-                    style={{
-                      fontSize: 10.5,
-                      lineHeight: 1.3,
-                      color: "#6b645c",
-                      marginTop: 2,
-                    }}
-                  >
-                    {store.address}
+                  <p style={{ fontSize: 12, fontWeight: 800, lineHeight: 1.3 }}>
+                    {chain.name}
                   </p>
                   <a
                     href={googleDirectionsUrl(store.lat, store.lng)}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{
-                      display: "inline-block",
-                      marginTop: 6,
-                      padding: "4px 10px",
-                      borderRadius: 9999,
-                      background: color,
-                      color: "#ffffff",
+                      display: "block",
+                      marginTop: 2,
+                      color,
                       fontSize: 11,
-                      fontWeight: 800,
-                      textDecoration: "none",
+                      fontWeight: 700,
+                      textDecoration: "underline",
+                      textUnderlineOffset: 2,
                     }}
                   >
-                    Directions on Google Maps ↗
+                    Directions on Google Maps
                   </a>
                 </div>
               )}

@@ -122,55 +122,57 @@ export const PRODUCTS: Product[] = [
   { id: "downy", name: "Downy refill", size: "500 ml", category: "Household" },
 ];
 
-// DEMO prices in THB. Placeholders for layout only, NOT real shelf prices.
+// Mock prices in whole baht (not real shelf prices). Every product, the
+// basket total and the Snickers map prices rank the chains the same way:
+// Lotus's < Big C < Lotus's Go Fresh < Big C Mini < Tops < Tops Daily < Rimping.
 export const DEMO_PRICES: Record<ChainId, Record<string, number>> = {
   tops: {
     mama: 7,
     nescafe: 129,
     coke: 30,
     colgate: 69,
-    sunsilk: 119,
+    sunsilk: 123,
     downy: 59,
   },
   topsdaily: {
-    mama: 7.5,
+    mama: 7,
     nescafe: 135,
     coke: 32,
     colgate: 72,
-    sunsilk: 125,
+    sunsilk: 127,
     downy: 62,
   },
   bigc: {
-    mama: 6.5,
-    nescafe: 124,
-    coke: 27,
-    colgate: 62,
-    sunsilk: 115,
-    downy: 55,
+    mama: 7,
+    nescafe: 122,
+    coke: 28,
+    colgate: 64,
+    sunsilk: 117,
+    downy: 54,
   },
   bigcmini: {
     mama: 7,
-    nescafe: 129,
+    nescafe: 127,
     coke: 29,
-    colgate: 66,
-    sunsilk: 122,
-    downy: 58,
+    colgate: 67,
+    sunsilk: 121,
+    downy: 57,
   },
   lotus: {
     mama: 6,
     nescafe: 119,
-    coke: 28,
-    colgate: 65,
-    sunsilk: 125,
+    coke: 27,
+    colgate: 62,
+    sunsilk: 115,
     downy: 52,
   },
   lotusgofresh: {
-    mama: 6.5,
-    nescafe: 126,
-    coke: 30,
-    colgate: 68,
-    sunsilk: 129,
-    downy: 56,
+    mama: 7,
+    nescafe: 125,
+    coke: 29,
+    colgate: 66,
+    sunsilk: 119,
+    downy: 55,
   },
   rimping: {
     mama: 8,
@@ -254,9 +256,6 @@ export const DEMO_TREND: TrendPoint[] = [
   },
 ];
 
-export const DEMO_LABEL =
-  "Demo data: every price, pin and index on this page is a placeholder for layout only.";
-
 // ---------- Map product search ----------
 
 export type SearchProduct = { id: string; name: string; size: string };
@@ -299,9 +298,13 @@ function mockSnickersPrice(storeId: string, chain: ChainId): PinPrice {
   // ±฿0.50 branch variation, rounded to whole baht, kept inside the ±20% band (฿28–฿42).
   const raw = SNICKERS_BASE[chain] + (rand() - 0.5);
   const price = Math.min(42, Math.max(28, Math.round(raw)));
-  // Recent change between -6% and +6%, never exactly 0.
-  let change = Math.round((rand() * 12 - 6) * 10) / 10;
-  if (change === 0) change = 0.4;
+  // Recent change follows the chain's 6-week basket trend (Trends section)
+  // within ±1.5 points, so pins never contradict the hotter/cooler story.
+  const first = DEMO_TREND[0][chain];
+  const last = DEMO_TREND[DEMO_TREND.length - 1][chain];
+  const chainTrend = ((last - first) / first) * 100;
+  let change = Math.round((chainTrend + (rand() * 3 - 1.5)) * 10) / 10;
+  if (change === 0) change = 0.1;
   return { price, change };
 }
 

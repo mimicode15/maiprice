@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  CHAINS,
-  DEMO_LABEL,
-  DEMO_PRICES,
-  STORES,
-  PRODUCTS,
-} from "@/lib/demo-data";
+import { CHAINS, DEMO_PRICES, STORES, PRODUCTS } from "@/lib/demo-data";
 import {
   basketTotal,
   cheapestChainFor,
@@ -56,10 +50,10 @@ export function StorePanel() {
         href={googleDirectionsUrl(store.lat, store.lng)}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 inline-block rounded-full px-4 py-2 text-xs font-bold text-white"
-        style={{ backgroundColor: chain.pin }}
+        className="mt-2 inline-block text-xs font-bold underline underline-offset-2 hover:opacity-80"
+        style={{ color: chain.pin }}
       >
-        Directions on Google Maps ↗
+        Directions on Google Maps
       </a>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
@@ -70,20 +64,20 @@ export function StorePanel() {
           <p className="font-display mt-1 text-2xl">{thb(total)}</p>
           <p className="text-ink-soft text-[11px]">6 identical items</p>
         </div>
-        <div
-          className={`rounded-2xl p-3 ${hotter ? "bg-sunset/35" : "bg-lime-pale/50"}`}
-        >
+        <div className="border-ink/10 rounded-2xl border bg-white/70 p-3">
           <p className="text-ink-soft text-[11px] font-semibold tracking-wide uppercase">
-            vs Northern CPI
-          </p>
-          <p className="font-display mt-1 text-2xl">
-            +{storeChange.toFixed(1)}%
+            6-week basket change
           </p>
           <p
-            className={`text-[11px] font-semibold ${hotter ? "text-sunset-ink" : "text-lime-ink"}`}
+            className={`font-display mt-1 text-2xl ${hotter ? "text-red-600" : "text-blue-600"}`}
           >
-            CPI +{cpiChange.toFixed(1)}% ·{" "}
-            {hotter ? "running hotter" : "keeping pace"}
+            {storeChange > 0 ? "+" : ""}
+            {storeChange.toFixed(1)}%
+          </p>
+          <p
+            className={`text-[11px] font-semibold ${hotter ? "text-red-600" : "text-blue-600"}`}
+          >
+            {hotter ? "Hotter" : "Cooler"} than CPI (+{cpiChange.toFixed(1)}%)
           </p>
         </div>
       </div>
@@ -119,10 +113,6 @@ export function StorePanel() {
           );
         })}
       </ul>
-
-      <p className="bg-sunset/25 text-sunset-ink mt-4 rounded-xl px-3 py-2 text-[11px] font-medium">
-        {DEMO_LABEL}
-      </p>
     </div>
   );
 }
