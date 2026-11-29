@@ -1,11 +1,11 @@
-import { askGemini, geminiConfigured } from "@/lib/server/gemini";
+import { aiConfigured, askAI, parseJsonObject } from "@/lib/server/ai";
 
 /**
- * AI side of the "Is it worth the trip?" quiz.
- *   action "questions": Gemini writes the 3 quiz questions for this store.
- *   action "verdict":   Gemini explains numbers the browser already calculated.
- * Gemini only writes words. Option values are fixed so the maths stays exact.
- * Without a key, or if Gemini fails, built-in wording is returned instead.
+ * AI side of the "Is it worth the trip?" quiz (Groq or Gemini, see lib/server/ai.ts).
+ *   action "questions": the AI writes the 3 quiz questions for this store.
+ *   action "verdict":   the AI explains numbers the browser already calculated.
+ * the AI only writes words. Option values are fixed so the maths stays exact.
+ * Without a key, or if the AI fails, built-in wording is returned instead.
  */
 
 const OPTION_KEYS = {
@@ -125,9 +125,9 @@ async function questions(ctx: {
   km: number;
 }): Promise<QuizQuestions> {
   const fallbackIntro = `Let's see if ${ctx.store} is worth the trip from ${ctx.area}.`;
-  if (!geminiConfigured()) return buildQuestions(fallbackIntro, {}, false);
+  if (!aiConfigured()) return buildQuestions(fallbackIntro, {}, false);
   try {
-    const { text } = await askGemini(
+    const { text } = await askAI(
       `You write a quick, friendly 3-question quiz for MaiPrice, a grocery price map of Chiang Mai, Thailand. ` +
         `The shopper is in ${ctx.area} and is looking at ${ctx.store}, about ${ctx.km.toFixed(1)} km away. ` +
         `We will work out whether the trip is worth it versus other stores.\n` +
@@ -138,7 +138,8 @@ async function questions(ctx: {
         `Keep every label under 6 words. Light local flavour is welcome (songthaews, Nimman traffic). No prices or numbers except the ones given.`,
       { schema: QUESTIONS_SCHEMA },
     );
-    const j = JSON.parse(text) as Record<string, unknown>;
+    const j = parseJsonObject<Record<string, unknown>>(text);
+    if (!j) throw new Error("AI reply was not JSON");
     return buildQuestions(
       clean(j.intro, 160) || fallbackIntro,
       j as Partial<Record<QuestionKey, Record<string, string>>>,
@@ -262,11 +263,11 @@ const VERDICT_SCHEMA = {
 
 async function verdict(v: VerdictInput): Promise<Verdict> {
   const fallback = fallbackVerdict(v);
-  if (!geminiConfigured()) return fallback;
+  if (!aiConfigured()) return fallback;
   const fmt = (s: Side) =>
     `${s.name}: shopping ${b(s.goods)}, travel ${b(s.travel)}, time cost ${b(s.timeCost)}, TOTAL ${b(s.total)}, ${s.km.toFixed(1)} km round trip, ${Math.round(s.minutes)} min round trip`;
   try {
-    const { text } = await askGemini(
+    const { text } = await askAI(
       `You are MaiPrice, a friendly grocery-price assistant for Chiang Mai. Explain this trip comparison to a shopper. ` +
         `Use ONLY the numbers below, exactly as written (whole baht). Do not calculate new numbers except the difference between two TOTALs.\n` +
         `Shopper is in ${v.area}, travelling by ${v.mode}, buying ${v.amount}, time valued at ${v.timeValue}. Fuel: ฿${v.fuelPerLitre.toFixed(2)}/litre.\n` +
@@ -277,7 +278,8 @@ async function verdict(v: VerdictInput): Promise<Verdict> {
         `"tip" (1 short practical sentence). Warm, plain English, no emojis.`,
       { schema: VERDICT_SCHEMA },
     );
-    const j = JSON.parse(text) as Record<string, unknown>;
+    const j = parseJsonObject<Record<string, unknown>>(text);
+    if (!j) throw new Error("AI reply was not JSON");
     return {
       headline: clean(j.headline, 120) || fallback.headline,
       explanation: clean(j.explanation, 400) || fallback.explanation,

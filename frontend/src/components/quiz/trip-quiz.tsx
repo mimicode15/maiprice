@@ -393,7 +393,7 @@ function Result({
       <div className="text-ink-soft mt-4 space-y-1 text-[11px] leading-relaxed">
         <p>
           Fuel: Gasohol 95 at ฿{fuel.gasohol95.toFixed(2)}/litre
-          {fuel.source === "gemini-search"
+          {fuel.source === "ai-search"
             ? ` · found by AI with a live web search${fuel.asOf ? ` (${fuel.asOf})` : ""}.`
             : ` · ${fuel.note}`}
           {fuel.sources.map((s, i) => (
