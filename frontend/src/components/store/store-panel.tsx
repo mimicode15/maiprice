@@ -4,7 +4,7 @@ import {
   CHAINS,
   DEMO_LABEL,
   DEMO_PRICES,
-  DEMO_STORES,
+  STORES,
   PRODUCTS,
 } from "@/lib/demo-data";
 import {
@@ -14,12 +14,13 @@ import {
   thb,
   trendChange,
 } from "@/lib/pricing";
+import { googleDirectionsUrl } from "@/lib/directions";
 import { useUi } from "@/store/ui-store";
 
 export function StorePanel() {
   const selectedStoreId = useUi((s) => s.selectedStoreId);
   const selectStore = useUi((s) => s.selectStore);
-  const store = DEMO_STORES.find((s) => s.id === selectedStoreId);
+  const store = STORES.find((s) => s.id === selectedStoreId);
 
   if (!store) return null;
 
@@ -50,6 +51,16 @@ export function StorePanel() {
         </span>
       </div>
       <h2 className="font-display mt-3 text-2xl leading-tight">{store.name}</h2>
+      <p className="text-ink-soft mt-1 text-xs">{store.address}</p>
+      <a
+        href={googleDirectionsUrl(store.lat, store.lng)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 inline-block rounded-full px-4 py-2 text-xs font-bold text-white"
+        style={{ backgroundColor: chain.pin }}
+      >
+        Directions on Google Maps ↗
+      </a>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="border-ink/10 rounded-2xl border bg-white/70 p-3">

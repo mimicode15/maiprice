@@ -6,7 +6,7 @@ import {
   CHAIN_IDS,
   CHAINS,
   DEMO_PIN_PRICES,
-  DEMO_STORES,
+  STORES,
   SEARCH_PRODUCTS,
 } from "@/lib/demo-data";
 import { thb } from "@/lib/pricing";
@@ -31,7 +31,7 @@ export function HeroMap() {
     if (!q) return { productResults: [], storeResults: [] };
     return {
       productResults: SEARCH_PRODUCTS.filter((p) => fuzzyMatch(q, p.name)),
-      storeResults: DEMO_STORES.filter(
+      storeResults: STORES.filter(
         (s) =>
           s.name.toLowerCase().includes(q) ||
           CHAINS[s.chain].name.toLowerCase().includes(q),

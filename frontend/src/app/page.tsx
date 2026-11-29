@@ -50,7 +50,19 @@ export default function Home() {
             <span className="font-display text-ink text-lg">MaiPrice</span> ·
             Local data. Clear visuals. Smarter decisions.
           </p>
-          <p>Inflation context: Thailand TPSO Northern-region CPI.</p>
+          <p>
+            Inflation context: Thailand TPSO Northern-region CPI. Store
+            locations ©{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              className="hover:text-ink underline"
+              target="_blank"
+              rel="noreferrer"
+            >
+              OpenStreetMap contributors
+            </a>
+            .
+          </p>
         </div>
       </footer>
     </div>
