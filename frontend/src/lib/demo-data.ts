@@ -83,6 +83,8 @@ export type Store = {
   lat: number;
   lng: number;
   address: string;
+  /** Store's Google Maps listing name; directions search this, not raw coordinates. */
+  googleQuery: string;
   /** true once someone has checked the pin on Google Maps (verify_stores.py). */
   verified: boolean;
 };

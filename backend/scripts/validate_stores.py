@@ -25,6 +25,8 @@ REQUIRED_COLUMNS = [
     "lng",
     "address",
     "google_maps_url",
+    "google_query",
+    "directions_checked_on",
     "source",
     "osm_id",
     "osm_last_edit",
@@ -83,14 +85,18 @@ def validate(rows: list[dict[str, str]], columns: list[str] | None = None) -> li
         if row["google_maps_url"] != google_maps_url(lat, lng):
             problems.append(f"{where}: google_maps_url doesn't match lat/lng (moved the pin? rerun verify_stores.py)")
 
+        if "chiang mai" not in row["google_query"].lower():
+            problems.append(f"{where}: google_query should name the store and end with 'Chiang Mai'")
+
         if row["source"] == "osm" and not OSM_ID_RE.match(row["osm_id"]):
             problems.append(f"{where}: source is osm but osm_id is not like 'node/123'")
-        if row["verified_on"]:
-            try:
-                if date.fromisoformat(row["verified_on"]) > date.today():
-                    problems.append(f"{where}: verified_on is in the future")
-            except ValueError:
-                problems.append(f"{where}: verified_on must be YYYY-MM-DD")
+        for col in ("verified_on", "directions_checked_on"):
+            if row[col]:
+                try:
+                    if date.fromisoformat(row[col]) > date.today():
+                        problems.append(f"{where}: {col} is in the future")
+                except ValueError:
+                    problems.append(f"{where}: {col} must be YYYY-MM-DD")
 
     for i, a in enumerate(rows):
         for b in rows[i + 1 :]:
@@ -117,9 +123,11 @@ def main() -> int:
         if r["chain"] in counts:
             counts[r["chain"]][0] += 1
             counts[r["chain"]][1] += bool(r["verified_on"])
+    links_checked = sum(bool(r["directions_checked_on"]) for r in rows)
     print(f"{len(rows)} stores in {STORES_CSV.name}")
     for chain, (total, verified) in counts.items():
         print(f"  {CHAIN_NAMES[chain]:17} {total} stores, {verified} verified on Google Maps")
+    print(f"  Directions links checked: {links_checked}/{len(rows)}")
 
     if problems:
         print(f"\n{len(problems)} problem(s):")

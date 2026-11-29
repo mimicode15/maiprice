@@ -9,6 +9,8 @@ import Map, {
 } from "react-map-gl/mapbox";
 import { CHAINS, DEMO_PIN_PRICES, STORES } from "@/lib/demo-data";
 import { googleDirectionsUrl } from "@/lib/directions";
+import { nearest } from "@/lib/geo";
+import { useLocation } from "@/store/location-store";
 import { thb } from "@/lib/pricing";
 import { useUi } from "@/store/ui-store";
 
@@ -33,6 +35,33 @@ export default function StoreMap() {
   const selectedStoreId = useUi((s) => s.selectedStoreId);
   const selectStore = useUi((s) => s.selectStore);
   const [hoveredStoreId, setHoveredStoreId] = useState<string | null>(null);
+  const [mapLoaded, setMapLoaded] = useState(false);
+  const userLocation = useLocation((s) => s.location);
+
+  // Zoom to the user's area plus their 3 nearest stores. Every pin stays on
+  // the map, so zooming out shows them all.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapLoaded || !map || !userLocation) return;
+    const pts = [userLocation, ...nearest(userLocation, STORES, 3)];
+    map.fitBounds(
+      [
+        [
+          Math.min(...pts.map((p) => p.lng)),
+          Math.min(...pts.map((p) => p.lat)),
+        ],
+        [
+          Math.max(...pts.map((p) => p.lng)),
+          Math.max(...pts.map((p) => p.lat)),
+        ],
+      ],
+      {
+        padding: { top: 140, bottom: 80, left: 60, right: 60 },
+        maxZoom: 14.5,
+        duration: 1600,
+      },
+    );
+  }, [userLocation, mapLoaded]);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Set when the map panned to fit a hover card: keep that card open even
   // though the pin slid out from under the cursor.
@@ -118,6 +147,7 @@ export default function StoreMap() {
       onClick={dismissCard}
       onDragStart={dismissCard}
       onLoad={() => {
+        setMapLoaded(true);
         if (!STYLE.includes("standard")) return;
         try {
           const map = mapRef.current?.getMap();
@@ -129,6 +159,48 @@ export default function StoreMap() {
       }}
     >
       <NavigationControl position="bottom-right" />
+      {userLocation && (
+        <Marker
+          longitude={userLocation.lng}
+          latitude={userLocation.lat}
+          anchor="center"
+          style={{ zIndex: 5 }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+          >
+            <span
+              style={{
+                marginBottom: 4,
+                padding: "2px 8px",
+                borderRadius: 9999,
+                background: "#2563eb",
+                color: "#ffffff",
+                fontSize: 11,
+                fontWeight: 800,
+                whiteSpace: "nowrap",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.25)",
+              }}
+            >
+              You · {userLocation.label}
+            </span>
+            <span
+              style={{
+                width: 18,
+                height: 18,
+                borderRadius: "50%",
+                background: "#2563eb",
+                border: "3px solid #ffffff",
+                boxShadow: "0 0 0 6px rgba(37,99,235,0.25)",
+              }}
+            />
+          </div>
+        </Marker>
+      )}
       {STORES.map((store) => {
         const chain = CHAINS[store.chain];
         const color = CHAINS[store.chain].pin;
@@ -177,7 +249,7 @@ export default function StoreMap() {
                     {chain.name}
                   </p>
                   <a
-                    href={googleDirectionsUrl(store.lat, store.lng)}
+                    href={googleDirectionsUrl(store)}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{

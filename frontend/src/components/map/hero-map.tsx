@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CHAIN_IDS,
   CHAINS,
@@ -13,6 +13,8 @@ import { thb } from "@/lib/pricing";
 import { fuzzyMatch } from "@/lib/search";
 import { useUi } from "@/store/ui-store";
 import { StorePanel } from "@/components/store/store-panel";
+import { LocationOnboarding } from "@/components/location/location-onboarding";
+import { useLocation } from "@/store/location-store";
 
 const StoreMap = dynamic(() => import("./store-map"), {
   ssr: false,
@@ -25,6 +27,13 @@ export function HeroMap() {
   const selectedProductId = useUi((s) => s.selectedProductId);
   const selectProduct = useUi((s) => s.selectProduct);
   const [query, setQuery] = useState("");
+  const locationReady = useLocation((s) => s.ready);
+  const asking = useLocation((s) => s.asking);
+  const userLocation = useLocation((s) => s.location);
+  const askLocation = useLocation((s) => s.ask);
+  const loadLocation = useLocation((s) => s.load);
+
+  useEffect(() => loadLocation(), [loadLocation]);
 
   const { productResults, storeResults } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -61,6 +70,24 @@ export function HeroMap() {
     >
       <div className="relative h-[62vh] min-h-[460px]">
         <StoreMap />
+
+        {locationReady && asking && <LocationOnboarding />}
+
+        {locationReady && !asking && (
+          <button
+            type="button"
+            onClick={askLocation}
+            className="border-ink/10 bg-cream/95 hover:bg-cream absolute top-3 right-3 z-10 flex max-w-[45%] items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-md"
+          >
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600 ring-2 ring-blue-200" />
+            <span className="truncate">
+              {userLocation ? userLocation.label : "Set your location"}
+            </span>
+            {userLocation && (
+              <span className="text-teal-ink shrink-0">Change</span>
+            )}
+          </button>
+        )}
 
         <div className="absolute top-3 left-3 z-10 w-[min(320px,calc(100%-1.5rem))]">
           <input

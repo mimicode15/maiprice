@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CHAINS, DEMO_PRICES, STORES, PRODUCTS } from "@/lib/demo-data";
 import {
   basketTotal,
@@ -9,12 +10,17 @@ import {
   trendChange,
 } from "@/lib/pricing";
 import { googleDirectionsUrl } from "@/lib/directions";
+import { formatKm, kmBetween } from "@/lib/geo";
+import { TripQuiz } from "@/components/quiz/trip-quiz";
+import { useLocation } from "@/store/location-store";
 import { useUi } from "@/store/ui-store";
 
 export function StorePanel() {
   const selectedStoreId = useUi((s) => s.selectedStoreId);
   const selectStore = useUi((s) => s.selectStore);
   const store = STORES.find((s) => s.id === selectedStoreId);
+  const userLocation = useLocation((s) => s.location);
+  const [quizOpen, setQuizOpen] = useState(false);
 
   if (!store) return null;
 
@@ -46,8 +52,14 @@ export function StorePanel() {
       </div>
       <h2 className="font-display mt-3 text-2xl leading-tight">{store.name}</h2>
       <p className="text-ink-soft mt-1 text-xs">{store.address}</p>
+      {userLocation && (
+        <p className="text-ink-soft mt-1 text-xs font-semibold">
+          {formatKm(kmBetween(userLocation, store))} from {userLocation.label}{" "}
+          (straight line)
+        </p>
+      )}
       <a
-        href={googleDirectionsUrl(store.lat, store.lng)}
+        href={googleDirectionsUrl(store)}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-2 inline-block text-xs font-bold underline underline-offset-2 hover:opacity-80"
@@ -55,6 +67,25 @@ export function StorePanel() {
       >
         Directions on Google Maps
       </a>
+
+      <button
+        type="button"
+        onClick={() => setQuizOpen(true)}
+        className="bg-teal-ink mt-4 flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left text-white shadow-md hover:opacity-95"
+      >
+        <span>
+          <span className="block text-sm font-bold">Start trip quiz</span>
+          <span className="block text-[11px] opacity-85">
+            Worth the drive, the ride or a Grab? Ask the AI.
+          </span>
+        </span>
+        <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold">
+          AI · Gemini
+        </span>
+      </button>
+      {quizOpen && (
+        <TripQuiz store={store} onClose={() => setQuizOpen(false)} />
+      )}
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="border-ink/10 rounded-2xl border bg-white/70 p-3">

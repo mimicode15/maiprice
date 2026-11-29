@@ -26,6 +26,8 @@ def good_row(**overrides: str) -> dict[str, str]:
         "lng": "98.990000",
         "address": "Test Rd",
         "google_maps_url": google_maps_url(18.79, 98.99),
+        "google_query": "Tops Test, Chiang Mai",
+        "directions_checked_on": "",
         "source": "osm",
         "osm_id": "node/1",
         "osm_last_edit": "2025-01-01",
@@ -105,3 +107,7 @@ def test_classify_specific_formats_before_parent_brand():
     assert classify_chain("Lotus's") == "lotus"
     assert classify_chain("Rimping Supermarket") == "rimping"
     assert classify_chain("7-Eleven") is None
+
+
+def test_validator_requires_a_google_listing_name():
+    assert any("google_query" in p for p in validate([good_row(google_query="")]))

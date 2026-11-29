@@ -11,6 +11,7 @@ export const STORES: Store[] = [
     "lat": 18.769314,
     "lng": 98.976064,
     "address": "Mahidon Road, Mengrai Subdistrict, Suthep Subdistrict, Suthep Town Municipality, Pa Daet, Mueang Chiang Mai District",
+    "googleQuery": "Tops Food Hall Central Chiang Mai Airport",
     "verified": true
   },
   {
@@ -20,6 +21,7 @@ export const STORES: Store[] = [
     "lat": 18.806548,
     "lng": 98.996139,
     "address": "Assadathorn Road, Pa Tan Subdistrict, Chiang Mai City Municipality, Fa Ham, Mueang Chiang Mai District",
+    "googleQuery": "Tops Green, Jing Jai Market, Assadathorn Rd, Chiang Mai",
     "verified": true
   },
   {
@@ -29,6 +31,7 @@ export const STORES: Store[] = [
     "lat": 18.802067,
     "lng": 98.984138,
     "address": "Soi Phongsuan, Chang Phueak, Chiang Mai City Municipality, Fa Ham, Mueang Chiang Mai District",
+    "googleQuery": "Tops Market Chotana, Chang Phueak Rd, Chiang Mai",
     "verified": true
   },
   {
@@ -38,6 +41,7 @@ export const STORES: Store[] = [
     "lat": 18.75351,
     "lng": 99.010688,
     "address": "Chiangmai-Lamphun Road, Chiang Mai 89 Plaza, Ban Don Chuen Mu 4, Nong Phueng, Nong Hoi Subdistrict Municipality, Mueang Chiang Mai District",
+    "googleQuery": "Tops 89 Plaza, Chiang Mai-Lamphun Rd, Chiang Mai",
     "verified": true
   },
   {
@@ -47,6 +51,7 @@ export const STORES: Store[] = [
     "lat": 18.80673,
     "lng": 99.018958,
     "address": "Central Chiang Mai (Festival), Superhighway, Fa Ham, Mueang Chiang Mai",
+    "googleQuery": "Tops Food Hall Central Chiang Mai Festival",
     "verified": true
   },
   {
@@ -56,6 +61,7 @@ export const STORES: Store[] = [
     "lat": 18.765828,
     "lng": 99.006681,
     "address": "Chiangmai-Lamphun Road, Kawila Subdistrict, Chiang Mai City Municipality, Pa Daet, Mueang Chiang Mai District",
+    "googleQuery": "Tops Daily Nong Hoi, Chiang Mai-Lamphun Rd, Chiang Mai",
     "verified": true
   },
   {
@@ -65,6 +71,7 @@ export const STORES: Store[] = [
     "lat": 18.789927,
     "lng": 98.971162,
     "address": "Sirimangkalajarn Road, Chiang Mai City Municipality, Fa Ham, Mueang Chiang Mai District",
+    "googleQuery": "Tops Daily Suandok Park, Chiang Mai",
     "verified": true
   },
   {
@@ -74,6 +81,7 @@ export const STORES: Store[] = [
     "lat": 18.782294,
     "lng": 98.999958,
     "address": "Changklang Road, Chiang Mai Night Bazaar, Mengrai Subdistrict, Chang Khlan Subdistrict, Chiang Mai City Municipality, Fa Ham, Mueang Chiang Mai District",
+    "googleQuery": "Big C Market Pantip Plaza, Chang Khlan Rd, Chiang Mai",
     "verified": true
   },
   {
@@ -83,6 +91,7 @@ export const STORES: Store[] = [
     "lat": 18.79801,
     "lng": 99.022346,
     "address": "Chiang Mai Business Park, Nong Pa Khrang, Nong Pa Khrang Subdistrict Municipality, Mueang Chiang Mai District",
+    "googleQuery": "Big C Extra Chiang Mai 2, Superhighway, Chiang Mai",
     "verified": true
   },
   {
@@ -92,6 +101,7 @@ export const STORES: Store[] = [
     "lat": 18.76917,
     "lng": 99.033194,
     "address": "Ban Don Chan Phatthana, Kawila Subdistrict, Tha Sala, Tha Sala Subdistrict Municipality, Mueang Chiang Mai District",
+    "googleQuery": "Big C Supercenter Don Chan, Chiang Mai",
     "verified": true
   },
   {
@@ -101,6 +111,7 @@ export const STORES: Store[] = [
     "lat": 18.743531,
     "lng": 98.961944,
     "address": "Somphot Chiang Mai 700 Pi Road, Ban Thai Samut, Mae Hia Subdistrict, Mae Hia Town Municipality, Pa Daet, Mueang Chiang Mai District",
+    "googleQuery": "Big C Hang Dong, 700th Anniversary Rd, Mae Hia, Chiang Mai",
     "verified": true
   },
   {
@@ -110,6 +121,7 @@ export const STORES: Store[] = [
     "lat": 18.808304,
     "lng": 98.966345,
     "address": "Jed Yod-Yu Yen Soi 2, Chang Phueak, Mueang Chiang Mai District",
+    "googleQuery": "Mini Big C, Jed Yod Rd, Chang Phueak, Chiang Mai",
     "verified": true
   },
   {
@@ -119,6 +131,7 @@ export const STORES: Store[] = [
     "lat": 18.763676,
     "lng": 98.978624,
     "address": "Ban Mae Kha Noi Chom Chan Soi 2, Pa Daet, Mueang Chiang Mai District",
+    "googleQuery": "Mini Big C, Pa Daet, Mueang Chiang Mai",
     "verified": true
   },
   {
@@ -128,6 +141,7 @@ export const STORES: Store[] = [
     "lat": 18.759157,
     "lng": 98.973089,
     "address": "Ban Rong Ruea Kham Soi 4, Ban Rong Ruea Kham, Pa Deat Subdistrict Municipality, Mueang Chiang Mai District",
+    "googleQuery": "Lotus's Hangdong, Pa Daet, Chiang Mai",
     "verified": true
   },
   {
@@ -137,6 +151,7 @@ export const STORES: Store[] = [
     "lat": 18.824515,
     "lng": 99.014212,
     "address": "Somphot Chiang Mai 700 Pi Road, Fa Ham Subdistrict Municipality, Mueang Chiang Mai District",
+    "googleQuery": "Lotus's Ruamchok, Chiang Mai",
     "verified": true
   },
   {
@@ -146,6 +161,7 @@ export const STORES: Store[] = [
     "lat": 18.816883,
     "lng": 98.982589,
     "address": "Chotana Road, Chang Phueak, Mueang Chiang Mai District",
+    "googleQuery": "Lotus's Go Fresh, Chotana Rd, Chang Phueak, Chiang Mai",
     "verified": true
   },
   {
@@ -155,6 +171,7 @@ export const STORES: Store[] = [
     "lat": 18.797522,
     "lng": 98.966965,
     "address": "Nimmanhaeminda Road, Suthep Subdistrict, Chiang Mai City Municipality, Fa Ham, Mueang Chiang Mai District",
+    "googleQuery": "Lotus's Go Fresh Nimmanhaemin Rd, Chiang Mai",
     "verified": true
   },
   {
@@ -164,6 +181,7 @@ export const STORES: Store[] = [
     "lat": 18.783989,
     "lng": 99.006423,
     "address": "Osathaphan Road, Kawila Subdistrict, Chiang Mai City Municipality, Fa Ham, Mueang Chiang Mai District",
+    "googleQuery": "Rimping Supermarket Nawarat, Chiang Mai",
     "verified": true
   },
   {
@@ -173,6 +191,7 @@ export const STORES: Store[] = [
     "lat": 18.823856,
     "lng": 99.011375,
     "address": "Somphot Chiang Mai 700 Pi Road, Fa Ham Subdistrict Municipality, Mueang Chiang Mai District",
+    "googleQuery": "Rimping Supermarket Mee Chok Plaza, Chiang Mai",
     "verified": true
   },
   {
@@ -182,6 +201,7 @@ export const STORES: Store[] = [
     "lat": 18.772066,
     "lng": 98.978269,
     "address": "Mahidon Road, Mengrai Subdistrict, Chiang Mai City Municipality, Pa Daet, Mueang Chiang Mai District",
+    "googleQuery": "Rimping Supermarket Nim City Branch, Mahidol Rd, Chiang Mai",
     "verified": true
   }
 ];

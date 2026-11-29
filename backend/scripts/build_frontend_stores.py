@@ -38,6 +38,7 @@ def render() -> str:
             "lat": round(float(r["lat"]), 6),
             "lng": round(float(r["lng"]), 6),
             "address": r["address"],
+            "googleQuery": r["google_query"],
             "verified": bool(r["verified_on"]),
         }
         for r in rows
