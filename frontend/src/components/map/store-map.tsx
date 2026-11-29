@@ -34,16 +34,26 @@ export default function StoreMap() {
   const mapRef = useRef<MapRef>(null);
   const selectedStoreId = useUi((s) => s.selectedStoreId);
   const selectStore = useUi((s) => s.selectStore);
-  const [hoveredStoreId, setHoveredStoreId] = useState<string | null>(null);
+  // Which pin's card is open. Tagged with the reset count so "Reset map"
+  // closes it without extra state updates.
+  const [hover, setHover] = useState<{ id: string; reset: number } | null>(
+    null,
+  );
   const [mapLoaded, setMapLoaded] = useState(false);
   const userLocation = useLocation((s) => s.location);
 
-  // Zoom to the user's area plus their 3 nearest stores. Every pin stays on
-  // the map, so zooming out shows them all.
-  useEffect(() => {
+  const resetCount = useUi((s) => s.resetCount);
+  const hoveredStoreId = hover?.reset === resetCount ? hover.id : null;
+
+  // The map's starting view: the user's area plus their 3 nearest stores, or
+  // every store if no location is set. Every pin stays on the map either way.
+  const goHome = (duration: number) => {
     const map = mapRef.current;
-    if (!mapLoaded || !map || !userLocation) return;
-    const pts = [userLocation, ...nearest(userLocation, STORES, 3)];
+    if (!map) return;
+    map.resize();
+    const pts = userLocation
+      ? [userLocation, ...nearest(userLocation, STORES, 3)]
+      : STORES;
     map.fitBounds(
       [
         [
@@ -56,12 +66,25 @@ export default function StoreMap() {
         ],
       ],
       {
-        padding: { top: 140, bottom: 80, left: 60, right: 60 },
+        padding: userLocation
+          ? { top: 140, bottom: 80, left: 60, right: 60 }
+          : 40,
         maxZoom: 14.5,
-        duration: 1600,
+        pitch: 35,
+        bearing: 0,
+        duration,
       },
     );
-  }, [userLocation, mapLoaded]);
+  };
+
+  // Fly home when the location is set or changed, and on "Reset map".
+  useEffect(() => {
+    if (!mapLoaded) return;
+    if (!userLocation && resetCount === 0) return; // first load already shows all stores
+    goHome(1400);
+    // goHome reads the latest location; re-running on its identity isn't needed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userLocation, mapLoaded, resetCount]);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Set when the map panned to fit a hover card: keep that card open even
   // though the pin slid out from under the cursor.
@@ -70,7 +93,7 @@ export default function StoreMap() {
   function openCard(store: (typeof STORES)[number]) {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     if (stickyStoreId.current !== store.id) stickyStoreId.current = null;
-    setHoveredStoreId(store.id);
+    setHover({ id: store.id, reset: resetCount });
     // Pan just enough that the card above the pin isn't cut off by the map's
     // edges or hidden under the search box.
     const map = mapRef.current;
@@ -92,14 +115,14 @@ export default function StoreMap() {
     if (stickyStoreId.current === storeId) return;
     if (closeTimer.current) clearTimeout(closeTimer.current);
     closeTimer.current = setTimeout(
-      () => setHoveredStoreId((id) => (id === storeId ? null : id)),
+      () => setHover((h) => (h?.id === storeId ? null : h)),
       250,
     );
   }
 
   function dismissCard() {
     stickyStoreId.current = null;
-    setHoveredStoreId(null);
+    setHover(null);
   }
   const selectedProductId = useUi((s) => s.selectedProductId);
   const productPrices = selectedProductId

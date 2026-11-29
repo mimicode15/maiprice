@@ -26,6 +26,7 @@ export function HeroMap() {
   const hasStore = useUi((s) => s.selectedStoreId !== null);
   const selectedProductId = useUi((s) => s.selectedProductId);
   const selectProduct = useUi((s) => s.selectProduct);
+  const resetMap = useUi((s) => s.resetMap);
   const [query, setQuery] = useState("");
   const locationReady = useLocation((s) => s.ready);
   const asking = useLocation((s) => s.asking);
@@ -169,6 +170,31 @@ export function HeroMap() {
             </ul>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setQuery("");
+            resetMap();
+          }}
+          aria-label="Reset the map to its starting view"
+          className="border-ink/10 bg-cream/95 hover:bg-cream absolute right-14 bottom-9 z-10 flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-md"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
+          Reset map
+        </button>
 
         <div className="bg-cream/95 absolute bottom-9 left-3 z-10 flex flex-wrap items-center gap-3 rounded-full px-4 py-2 text-xs font-semibold shadow-md">
           {CHAIN_IDS.map((id) => (
