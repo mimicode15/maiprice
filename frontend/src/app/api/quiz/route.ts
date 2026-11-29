@@ -51,8 +51,8 @@ const DEFAULT_WORDING: Record<
     question: "How much is your time worth today?",
     labels: {
       free: "I've got all day",
-      some: "A bit (฿100/hour)",
-      lots: "A lot (฿300/hour)",
+      some: "A bit (฿150/hour)",
+      lots: "A lot (฿500/hour)",
     },
   },
 };
@@ -161,7 +161,15 @@ type Side = {
   km: number;
   minutes: number;
 };
+type ModeChoice = {
+  choice: "drive" | "ride" | "grab";
+  ownMode: string;
+  ownCost: number;
+  grabMode: string;
+  grabCost: number;
+};
 type VerdictInput = {
+  modeChoice: ModeChoice;
   area: string;
   mode: string;
   amount: string;
@@ -180,20 +188,35 @@ export type Verdict = {
 
 const b = (n: number) => `฿${Math.round(n)}`;
 
+const CHOICE_TEXT = {
+  drive: "drive",
+  ride: "ride your motorbike",
+  grab: "take a Grab",
+};
+
+function breakdown(x: Side): string {
+  const parts = [`${b(x.goods)} shopping`, `${b(x.travel)} travel`];
+  if (x.timeCost >= 1) parts.push(`${b(x.timeCost)} of your time`);
+  return `${b(x.total)} all in (${parts.join(" + ")})`;
+}
+
 function fallbackVerdict(v: VerdictInput): Verdict {
   const same = v.best.name === v.selected.name;
-  const save = v.selected.total - v.best.total;
+  const m = v.modeChoice;
+  const modeLine =
+    m.choice === "grab"
+      ? `A ${m.grabMode} works out ${b(m.ownCost - m.grabCost)} cheaper than going by ${m.ownMode.toLowerCase()} once your time is counted.`
+      : `Going by ${m.ownMode.toLowerCase()} beats a ${m.grabMode} by ${b(m.grabCost - m.ownCost)}.`;
   return {
     headline: same
       ? `${v.selected.name} is your cheapest trip`
-      : `Go to ${v.best.name} instead and save about ${b(save)}`,
+      : `Go to ${v.best.name} instead and save ${b(v.selected.total - v.best.total)}`,
     explanation: same
-      ? `All in, it costs about ${b(v.selected.total)}: ${b(v.selected.goods)} of shopping plus ${b(v.selected.travel)} to get there and back.`
-      : `${v.selected.name} costs about ${b(v.selected.total)} all in (${b(v.selected.travel)} of that is travel). ${v.best.name} comes to ${b(v.best.total)}.`,
-    tip:
-      v.amount === "basket"
-        ? "Bigger shops make longer trips pay off; small ones rarely do."
-        : "For one or two items, the closest store usually wins once travel is counted.",
+      ? `It costs ${breakdown(v.selected)}. ${modeLine}`
+      : `${v.selected.name} costs ${breakdown(v.selected)}; ${v.best.name} comes to ${b(v.best.total)}. ${modeLine}`,
+    tip: v.amount.startsWith("Full")
+      ? "Bigger shops make longer trips pay off; small ones rarely do."
+      : "For one or two items, the closest store usually wins once travel is counted.",
     ai: false,
   };
 }
@@ -207,7 +230,17 @@ function validVerdictInput(x: unknown): x is VerdictInput {
     [s.goods, s.travel, s.timeCost, s.total, s.km, s.minutes].every(
       (n) => Number.isFinite(n) && n >= 0 && n < 100000,
     );
+  const m = v?.modeChoice;
+  const modeOk =
+    m &&
+    ["drive", "ride", "grab"].includes(m.choice) &&
+    [m.ownCost, m.grabCost].every(
+      (n) => Number.isFinite(n) && n >= 0 && n < 100000,
+    ) &&
+    typeof m.ownMode === "string" &&
+    typeof m.grabMode === "string";
   return Boolean(
+    modeOk &&
     v &&
     typeof v.area === "string" &&
     side(v.selected) &&
@@ -238,7 +271,9 @@ async function verdict(v: VerdictInput): Promise<Verdict> {
         `Use ONLY the numbers below, exactly as written (whole baht). Do not calculate new numbers except the difference between two TOTALs.\n` +
         `Shopper is in ${v.area}, travelling by ${v.mode}, buying ${v.amount}, time valued at ${v.timeValue}. Fuel: ฿${v.fuelPerLitre.toFixed(2)}/litre.\n` +
         `Store they picked — ${fmt(v.selected)}\nCheapest trip overall — ${fmt(v.best)}\nClosest store — ${fmt(v.nearest)}\n` +
-        `Write: "headline" (max 12 words, the verdict), "explanation" (2 short sentences, mention travel cost), ` +
+        `Getting to ${v.best.name}: ${v.modeChoice.ownMode} costs ${b(v.modeChoice.ownCost)} (travel + time), ` +
+        `${v.modeChoice.grabMode} costs ${b(v.modeChoice.grabCost)}. Decision already made: they should ${CHOICE_TEXT[v.modeChoice.choice]}.\n` +
+        `Write: "headline" (max 12 words, which store to go to), "explanation" (2 short sentences: why that store, and why they should ${CHOICE_TEXT[v.modeChoice.choice]}), ` +
         `"tip" (1 short practical sentence). Warm, plain English, no emojis.`,
       { schema: VERDICT_SCHEMA },
     );

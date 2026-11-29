@@ -80,7 +80,7 @@ export function StorePanel() {
           </span>
         </span>
         <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold">
-          AI · Gemini
+          AI
         </span>
       </button>
       {quizOpen && (

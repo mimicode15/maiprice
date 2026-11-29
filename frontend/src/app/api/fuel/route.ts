@@ -26,7 +26,7 @@ const FALLBACK: FuelPrice = {
   diesel: 32.9,
   asOf: "",
   source: "fallback",
-  note: "Typical Thai Gasohol 95 price (live AI lookup unavailable).",
+  note: "Typical Thai Gasohol 95 price.",
   sources: [],
 };
 
@@ -77,7 +77,7 @@ async function searched(): Promise<FuelPrice> {
     { search: true, noBackups: true },
   );
   const p = toFuelPrice(parseJsonObject<Raw>(text), "gemini-search", sources);
-  return { ...p, note: p.note || "Found by Gemini with Google Search." };
+  return { ...p, note: p.note || "Found by AI with a live web search." };
 }
 
 /** Gemini's best estimate without live search (works on the free tier). */
@@ -100,7 +100,7 @@ async function estimated(): Promise<FuelPrice> {
     },
   );
   const p = toFuelPrice(parseJsonObject<Raw>(text), "gemini-estimate", []);
-  return { ...p, note: `Gemini estimate (no live search). ${p.note}`.trim() };
+  return { ...p, note: `AI estimate (no live search). ${p.note}`.trim() };
 }
 
 export async function POST() {

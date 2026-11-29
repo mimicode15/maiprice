@@ -10,6 +10,7 @@ import { drivingLegs, type Leg } from "@/lib/mapbox";
 import {
   AMOUNT_LABEL,
   ASSUMPTIONS,
+  CHOICE_LABEL,
   MODE_LABEL,
   baht,
   compareTrips,
@@ -34,8 +35,8 @@ async function post<T>(url: string, body?: unknown): Promise<T> {
 
 const TIME_LABEL = {
   free: "nothing",
-  some: "฿100/hour",
-  lots: "฿300/hour",
+  some: "฿150/hour",
+  lots: "฿500/hour",
 } as const;
 
 export function TripQuiz({
@@ -124,6 +125,13 @@ export function TripQuiz({
         amount: AMOUNT_LABEL[full.amount],
         timeValue: TIME_LABEL[full.time],
         fuelPerLitre: prepared.fuel.gasohol95,
+        modeChoice: {
+          choice: r.mode.choice,
+          ownMode: MODE_LABEL[r.mode.own.mode],
+          ownCost: r.mode.own.cost,
+          grabMode: MODE_LABEL[r.mode.grab.mode],
+          grabCost: r.mode.grab.cost,
+        },
         selected: side(r.selected),
         best: side(r.best),
         nearest: side(r.nearest),
@@ -158,7 +166,7 @@ export function TripQuiz({
             <p className="text-teal-ink flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase">
               Trip quiz{" "}
               <span className="bg-teal-pale text-teal-ink rounded-full px-2 py-0.5 tracking-normal normal-case">
-                AI · Gemini
+                AI
               </span>
             </p>
             <h2
@@ -202,7 +210,7 @@ export function TripQuiz({
 
         {location && !error && !prepared && (
           <p className="text-ink-soft mt-6 animate-pulse text-sm">
-            Gemini is writing your quiz and checking today&apos;s fuel price…
+            Writing your quiz and checking today&apos;s fuel price…
           </p>
         )}
 
@@ -265,7 +273,8 @@ function Result({
   onShow: (s: Store) => void;
   onRestart: () => void;
 }) {
-  const { selected, best, nearest, answers } = result;
+  const { selected, best, nearest, answers, mode } = result;
+  const grabWins = mode.choice === "grab";
   const rows: { label: string; cost: StoreCost }[] = [
     { label: "Your pick", cost: selected },
   ];
@@ -279,7 +288,24 @@ function Result({
 
   return (
     <div className="mt-5">
-      <div className="bg-teal-pale/40 rounded-2xl p-4">
+      <div
+        className={`rounded-2xl px-4 py-3 text-white ${grabWins ? "bg-[#00b14f]" : "bg-teal-ink"}`}
+      >
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase opacity-85">
+          Verdict
+        </p>
+        <p className="font-display text-2xl leading-tight">
+          You should {CHOICE_LABEL[mode.choice].toLowerCase()}
+          {best.store.id !== selected.store.id ? ` to ${best.store.name}` : ""}
+        </p>
+        <p className="mt-1 text-xs opacity-90">
+          {MODE_LABEL[mode.own.mode]} {baht(mode.own.cost)} vs{" "}
+          {MODE_LABEL[mode.grab.mode]} {baht(mode.grab.cost)} (travel + your
+          time) · saves {baht(mode.saving)}
+        </p>
+      </div>
+
+      <div className="bg-teal-pale/40 mt-3 rounded-2xl p-4">
         {verdict ? (
           <>
             <p className="font-display text-xl leading-snug">
@@ -291,13 +317,13 @@ function Result({
             </p>
             {verdict.ai && (
               <p className="text-ink-soft mt-2 text-[11px]">
-                Written by Gemini from the numbers below.
+                AI summary of the numbers below.
               </p>
             )}
           </>
         ) : (
           <p className="text-ink-soft animate-pulse text-sm">
-            Gemini is explaining your result…
+            Explaining your result…
           </p>
         )}
       </div>
@@ -368,7 +394,7 @@ function Result({
         <p>
           Fuel: Gasohol 95 at ฿{fuel.gasohol95.toFixed(2)}/litre
           {fuel.source === "gemini-search"
-            ? ` · found by Gemini with Google Search${fuel.asOf ? ` (${fuel.asOf})` : ""}.`
+            ? ` · found by AI with a live web search${fuel.asOf ? ` (${fuel.asOf})` : ""}.`
             : ` · ${fuel.note}`}
           {fuel.sources.map((s, i) => (
             <a
@@ -383,9 +409,13 @@ function Result({
           ))}
         </p>
         <p>
-          Assumes a car does {ASSUMPTIONS.carKmPerLitre} km/L and a motorbike{" "}
-          {ASSUMPTIONS.motorbikeKmPerLitre} km/L. Grab fares are estimates.
-          Drive times from Mapbox. Shelf prices are mock data.
+          Assumes a car does {ASSUMPTIONS.carKmPerLitre} km/L (+฿
+          {ASSUMPTIONS.runningCostPerKm.car}/km running costs,{" "}
+          {ASSUMPTIONS.parkingMinutes.car} min parking) and a motorbike{" "}
+          {ASSUMPTIONS.motorbikeKmPerLitre} km/L (+฿
+          {ASSUMPTIONS.runningCostPerKm.motorbike}/km). Grab ride time counts
+          half since you&apos;re a passenger. Grab fares are estimates. Drive
+          times from Mapbox. Shelf prices are mock data.
         </p>
       </div>
     </div>
